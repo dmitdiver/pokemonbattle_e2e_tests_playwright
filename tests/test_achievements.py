@@ -1,35 +1,37 @@
-from playwright.sync_api import Page, expect
+import allure
+from playwright.sync_api import Page
 
-from data.test_data import (
-    ACHIEVEMENT_NAME,
-    BASE_URL,
-    TRAINER_ID,
+from pages.achievements_page import AchievementsPage
+
+
+@allure.feature("Achievements")
+@allure.story("Состояние достижений")
+@allure.title(
+    "Проверка ачивки «Начало большого пути»"
 )
-
-
 def test_beginning_of_a_great_journey_achievement_state(
     authorized_page: Page,
 ):
     """Проверка ачивки «Начало большого пути»."""
 
-    page = authorized_page
-
-    page.goto(f"{BASE_URL}/trainer/{TRAINER_ID}")
-
-    expect(page).to_have_url(
-        f"{BASE_URL}/trainer/{TRAINER_ID}"
+    achievements_page = AchievementsPage(
+        authorized_page
     )
 
-    achievement = page.locator("#beginning")
+    with allure.step(
+        "Открыть страницу профиля тренера"
+    ):
+        achievements_page.open()
+        achievements_page.check_page_opened()
 
-    expect(achievement).to_be_visible()
+    with allure.step(
+        "Навести курсор на ачивку "
+        "«Начало большого пути»"
+    ):
+        achievements_page.hover_beginning_achievement()
 
-    achievement.hover()
-
-    popup = page.locator("#achievements-popup-content")
-    popup_title = popup.locator(
-        ".achievements_popup_content_title"
-    )
-
-    expect(popup).to_be_visible()
-    expect(popup_title).to_have_text(ACHIEVEMENT_NAME)
+    with allure.step(
+        "Проверить название ачивки "
+        "во всплывающем окне"
+    ):
+        achievements_page.check_achievement_popup()

@@ -1,32 +1,37 @@
-import re
+import allure
+from playwright.sync_api import Page
 
-from playwright.sync_api import Page, expect
-
-from data.test_data import BASE_URL, TRAINER_ID
-
-
-def test_open_trainer_page_from_main(authorized_page: Page):
-    page = authorized_page
-
-    page.locator('a[href="/trainers"]:visible').click()
-
-    expect(page).to_have_url(f"{BASE_URL}/trainers")
+from pages.trainer_page import TrainerPage
 
 
-def test_open_premium_from_trainer_page(authorized_page: Page):
-    page = authorized_page
+@allure.feature("Trainer")
+@allure.story("Страница тренера")
+@allure.title("Открытие страницы тренеров")
+def test_open_trainer_page_from_main(
+    authorized_page: Page,
+):
+    trainer_page = TrainerPage(authorized_page)
 
-    page.locator('a[href="/trainers"]:visible').click()
-    expect(page).to_have_url(f"{BASE_URL}/trainers")
+    with allure.step("Открыть страницу тренеров"):
+        trainer_page.open()
 
-    profile_link = page.get_by_role(
-        "link",
-        name=re.compile(rf"ID\s*{TRAINER_ID}")
-    )
+    with allure.step("Проверить, что страница открылась"):
+        trainer_page.check_page_opened()
 
-    expect(profile_link).to_be_visible()
-    profile_link.click()
 
-    expect(page).to_have_url(
-        re.compile(rf".*/trainer/{TRAINER_ID}/?$")
-    )
+@allure.feature("Trainer")
+@allure.story("Страница тренера")
+@allure.title("Открытие профиля тренера")
+def test_open_trainer_profile_from_trainers_page(
+    authorized_page: Page,
+):
+    trainer_page = TrainerPage(authorized_page)
+
+    with allure.step("Открыть страницу тренеров"):
+        trainer_page.open()
+
+    with allure.step("Открыть профиль тренера"):
+        trainer_page.open_profile()
+
+    with allure.step("Проверить страницу профиля"):
+        trainer_page.check_profile_opened()
