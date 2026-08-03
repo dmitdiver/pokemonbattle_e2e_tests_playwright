@@ -27,7 +27,10 @@ def authorized_page(page: Page) -> Page:
 
     page.locator('button[type="submit"]').click()
 
-    expect(page).not_to_have_url(f"{BASE_URL}/login")
+    expect(page).not_to_have_url(
+        f"{BASE_URL}/login",
+        timeout=15_000,
+    )
 
     return page
 

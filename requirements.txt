@@ -3,3 +3,4 @@ playwright
 pytest-playwright
 requests
 allure-pytest
+pytest-playwright-visual

@@ -45,3 +45,37 @@ class TrainerPage(BasePage):
                 rf".*/trainer/{TRAINER_ID}/?$"
             )
         )
+
+    @property
+    def trainer_stats(self):
+        return self.page.locator(
+            ".single_page_body_content_inner_box"
+        )
+
+    @property
+    def achievements(self):
+        return self.page.locator(".achievements")
+
+    @property
+    def sliders(self):
+        return self.page.locator(
+            ".single_page_body_content_inner_top_list_attr_one_slide"
+        )
+
+    @property
+    def pokemon_stats(self):
+        return self.page.locator(
+            '//span[text()="Покеболы"]/following-sibling::*'
+        ).first
+
+    @property
+    def level_stats(self):
+        return self.page.locator(
+            '//span[text()="Уровень"]/following-sibling::*'
+        ).first
+
+    @property
+    def trainer_id_copy_icon(self):
+        return self.page.locator(
+            '//span[text()="ID тренера"]/following-sibling::*'
+        ).last
