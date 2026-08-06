@@ -1,9 +1,11 @@
 import allure
+import pytest
 from playwright.sync_api import Page
 
 from pages.trainer_page import TrainerPage
 
 
+@pytest.mark.ui
 @allure.feature("Trainer")
 @allure.story("Страница тренера")
 @allure.title("Открытие страницы тренеров")
@@ -19,6 +21,7 @@ def test_open_trainer_page_from_main(
         trainer_page.check_page_opened()
 
 
+@pytest.mark.ui
 @allure.feature("Trainer")
 @allure.story("Страница тренера")
 @allure.title("Открытие профиля тренера")

@@ -1,0 +1,124 @@
+stages:
+  - linters
+  - tests
+  - final
+
+
+flake8:
+  stage: linters
+  image: python:3.12
+  allow_failure: true
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+  before_script:
+    - python --version
+    - pip install --upgrade pip
+    - pip install flake8
+
+  script:
+    - echo "Запуск flake8"
+    - flake8 .
+
+
+pylint:
+  stage: linters
+  image: python:3.12
+  allow_failure: true
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+  before_script:
+    - python --version
+    - pip install --upgrade pip
+    - pip install pylint
+
+  script:
+    - |
+      echo "Запуск pylint"
+      set +e
+      pylint . > pylint-report.txt
+      status=$?
+      cat pylint-report.txt
+      exit $status
+
+  artifacts:
+    when: always
+    paths:
+      - pylint-report.txt
+    expire_in: 7 days
+
+
+ruff:
+  stage: linters
+  image: python:3.12
+  allow_failure: true
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+  before_script:
+    - python --version
+    - pip install --upgrade pip
+    - pip install ruff
+
+  script:
+    - echo "Запуск ruff"
+    - ruff check .
+
+
+tests:
+  stage: tests
+  image: python:3.12
+
+  rules:
+    - when: always
+
+  before_script:
+    - echo "Установка системных пакетов"
+    - apt-get update -y
+    - apt-get install -y --no-install-recommends default-jre-headless nodejs npm
+    - npm install -g allure --unsafe-perm=true
+
+    - echo "Установка Python-зависимостей"
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+
+    - echo "Установка Chromium для Playwright"
+    - playwright install --with-deps chromium
+
+  script:
+    - |
+      set +e
+
+      echo "Запуск UI-тестов"
+      pytest -m ui
+
+      status=$?
+      echo "Pytest exit code: $status"
+
+      echo "Генерация Allure-отчёта"
+      allure awesome allure-results \
+        --single-file \
+        --output allure-report
+
+      exit $status
+
+  artifacts:
+    when: always
+    paths:
+      - allure-results/
+      - allure-report/
+    expire_in: 7 days
+
+
+final_job:
+  stage: final
+  image: alpine:latest
+
+  script:
+    - echo "Пайплайн завершён"
+
+  when: manual

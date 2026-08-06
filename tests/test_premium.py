@@ -1,4 +1,5 @@
 import allure
+import pytest
 from playwright.sync_api import Page
 
 from pages.payment_page import PaymentPage
@@ -7,6 +8,7 @@ from pages.premium_page import PremiumPage
 from pages.three_ds_page import ThreeDSPage
 
 
+@pytest.mark.ui
 @allure.feature("Premium")
 @allure.story("Покупка Premium")
 @allure.title("Успешная покупка Premium")

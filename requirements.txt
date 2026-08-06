@@ -4,3 +4,4 @@ pytest-playwright
 requests
 allure-pytest
 pytest-playwright-visual
+ython-dotenv==1.2.2
